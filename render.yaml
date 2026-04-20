@@ -2,7 +2,6 @@ services:
   - type: web
     name: product-cms
     env: node
-    plan: free
     buildCommand: npm install
     startCommand: node server.js
     envVars:
@@ -17,5 +16,4 @@ services:
 
 databases:
   - name: product-cms-db
-    plan: free
     databaseName: product_cms
