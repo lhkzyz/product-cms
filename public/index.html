@@ -1,0 +1,845 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>产品管理系统</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --primary:#1677FF;--primary-light:#E6F0FF;--primary-hover:#0958d9;
+  --success:#52C41A;--warning:#FAAD14;--danger:#FF4D4F;
+  --text-1:#1D2129;--text-2:#4E5969;--text-3:#86909C;--text-4:#C9CDD4;
+  --bg:#F5F6FA;--border:#E5E6EB;--radius:8px;
+  --shadow:0 2px 12px rgba(0,0,0,.08);--nav-w:200px;--top-h:56px;
+}
+body{font-family:-apple-system,BlinkMacSystemFont,'PingFang SC','Microsoft YaHei',sans-serif;font-size:14px;color:var(--text-1);background:var(--bg)}
+
+/* LOGIN */
+.login-wrap{min-height:100vh;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#667eea 0%,#764ba2 100%)}
+.login-card{background:#fff;border-radius:16px;padding:40px;width:380px;box-shadow:0 20px 60px rgba(0,0,0,.2)}
+.login-logo{text-align:center;margin-bottom:28px}
+.login-logo-icon{width:56px;height:56px;border-radius:14px;background:linear-gradient(135deg,#1677FF,#0034B0);display:flex;align-items:center;justify-content:center;margin:0 auto 12px;font-size:24px}
+.login-logo h1{font-size:20px;font-weight:700;color:var(--text-1)}
+.login-logo p{font-size:13px;color:var(--text-3);margin-top:4px}
+.login-form .form-group{margin-bottom:16px}
+.login-form label{display:block;font-size:13px;font-weight:500;color:var(--text-2);margin-bottom:6px}
+.login-form input{width:100%;height:40px;padding:0 12px;border:1px solid var(--border);border-radius:var(--radius);font-size:14px;outline:none;transition:.2s}
+.login-form input:focus{border-color:var(--primary);box-shadow:0 0 0 2px rgba(22,119,255,.1)}
+.login-btn{width:100%;height:42px;background:var(--primary);color:#fff;border:none;border-radius:var(--radius);font-size:15px;font-weight:500;cursor:pointer;transition:.2s;margin-top:8px}
+.login-btn:hover{background:var(--primary-hover)}
+.login-error{color:var(--danger);font-size:12px;margin-top:8px;text-align:center;min-height:18px}
+
+/* APP LAYOUT */
+.app{display:none;min-height:100vh}
+.app.show{display:block}
+.top-nav{position:fixed;top:0;left:0;right:0;height:var(--top-h);background:#fff;border-bottom:1px solid var(--border);display:flex;align-items:center;padding:0 20px;z-index:100;gap:12px}
+.top-nav-logo{display:flex;align-items:center;gap:8px;width:var(--nav-w);flex-shrink:0}
+.top-nav-logo-icon{width:28px;height:28px;border-radius:7px;background:linear-gradient(135deg,#1677FF,#0034B0);display:flex;align-items:center;justify-content:center;color:#fff;font-size:14px}
+.top-nav-logo-text{font-size:15px;font-weight:600}
+.top-nav-right{margin-left:auto;display:flex;align-items:center;gap:8px}
+.nav-user{font-size:13px;color:var(--text-2);display:flex;align-items:center;gap:6px}
+.nav-avatar{width:28px;height:28px;border-radius:50%;background:linear-gradient(135deg,#1677FF,#06B6D4);color:#fff;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:600}
+.btn-logout{padding:0 12px;height:30px;border:1px solid var(--border);border-radius:var(--radius);background:#fff;font-size:13px;color:var(--text-2);cursor:pointer;transition:.2s}
+.btn-logout:hover{border-color:var(--danger);color:var(--danger)}
+.sidebar{position:fixed;left:0;top:var(--top-h);bottom:0;width:var(--nav-w);background:#fff;border-right:1px solid var(--border);overflow-y:auto;padding:12px 0}
+.sidebar::-webkit-scrollbar{display:none}
+.nav-item{display:flex;align-items:center;gap:9px;padding:0 16px;height:40px;cursor:pointer;transition:.15s;font-size:14px;color:var(--text-2);position:relative;border-radius:0}
+.nav-item:hover{background:var(--bg);color:var(--text-1)}
+.nav-item.active{color:var(--primary);background:var(--primary-light);font-weight:500}
+.nav-item.active::before{content:'';position:absolute;left:0;top:8px;bottom:8px;width:3px;background:var(--primary);border-radius:0 2px 2px 0}
+.nav-item .n-icon{font-size:16px;width:20px;text-align:center}
+.nav-section{font-size:11px;color:var(--text-4);padding:12px 16px 4px;font-weight:600;letter-spacing:.5px;text-transform:uppercase}
+.main-content{margin-left:var(--nav-w);margin-top:var(--top-h);min-height:calc(100vh - var(--top-h));padding:24px}
+.page{display:none}
+.page.active{display:block}
+
+/* PAGE HEADER */
+.page-header{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:20px}
+.page-title{font-size:18px;font-weight:700;color:var(--text-1)}
+.page-subtitle{font-size:13px;color:var(--text-3);margin-top:3px}
+.page-actions{display:flex;gap:8px;align-items:center;flex-shrink:0}
+
+/* STATS */
+.stats-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:24px}
+.stat-card{background:#fff;border-radius:var(--radius);padding:20px;border:1px solid var(--border);display:flex;align-items:center;gap:16px}
+.stat-icon{width:48px;height:48px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0}
+.stat-icon.blue{background:#E6F0FF}
+.stat-icon.green{background:#F6FFED}
+.stat-icon.orange{background:#FFF7E6}
+.stat-icon.red{background:#FFF1F0}
+.stat-info{}
+.stat-num{font-size:26px;font-weight:700;color:var(--text-1);line-height:1}
+.stat-label{font-size:12px;color:var(--text-3);margin-top:4px}
+
+/* TOOLBAR */
+.toolbar{background:#fff;border:1px solid var(--border);border-radius:var(--radius);padding:12px 16px;display:flex;align-items:center;gap:10px;margin-bottom:16px;flex-wrap:wrap}
+.search-box{display:flex;align-items:center;gap:6px;border:1px solid var(--border);border-radius:var(--radius);padding:0 10px;height:32px;flex:1;min-width:160px;max-width:280px;transition:.2s}
+.search-box:focus-within{border-color:var(--primary);box-shadow:0 0 0 2px rgba(22,119,255,.1)}
+.search-box input{border:none;outline:none;font-size:13px;flex:1;background:transparent}
+.filter-select{height:32px;padding:0 8px;border:1px solid var(--border);border-radius:var(--radius);font-size:13px;outline:none;color:var(--text-2);cursor:pointer;background:#fff;transition:.2s}
+.filter-select:focus{border-color:var(--primary)}
+.toolbar-right{margin-left:auto;display:flex;gap:8px}
+
+/* BUTTONS */
+.btn{display:inline-flex;align-items:center;gap:5px;height:32px;padding:0 14px;border-radius:var(--radius);font-size:13px;font-weight:500;cursor:pointer;transition:.2s;border:none;white-space:nowrap}
+.btn-primary{background:var(--primary);color:#fff}
+.btn-primary:hover{background:var(--primary-hover)}
+.btn-default{background:#fff;border:1px solid var(--border);color:var(--text-2)}
+.btn-default:hover{border-color:var(--primary);color:var(--primary)}
+.btn-danger{background:var(--danger);color:#fff}
+.btn-danger:hover{opacity:.9}
+.btn-danger-text{background:none;border:none;color:var(--danger);cursor:pointer;font-size:13px;padding:0 6px;height:32px}
+.btn-danger-text:hover{background:#FFF1F0;border-radius:4px}
+.btn-sm{height:26px;padding:0 10px;font-size:12px}
+.btn-text{background:none;border:none;color:var(--primary);cursor:pointer;font-size:13px;padding:0 6px;height:32px}
+.btn-text:hover{background:var(--primary-light);border-radius:4px}
+.btn[disabled]{opacity:.5;cursor:not-allowed}
+
+/* TABLE */
+.table-wrap{background:#fff;border:1px solid var(--border);border-radius:var(--radius);overflow:hidden}
+.table-wrap table{width:100%;border-collapse:collapse}
+.table-wrap thead th{padding:10px 16px;font-size:12px;font-weight:500;color:var(--text-3);text-align:left;border-bottom:1px solid var(--border);background:#FAFAFA;white-space:nowrap}
+.table-wrap tbody td{padding:12px 16px;font-size:13px;color:var(--text-1);border-bottom:1px solid var(--border);vertical-align:middle}
+.table-wrap tbody tr:last-child td{border-bottom:none}
+.table-wrap tbody tr:hover td{background:#FAFAFA}
+.table-wrap tbody tr.selected td{background:var(--primary-light)}
+.table-empty{padding:60px;text-align:center;color:var(--text-3)}
+.table-empty-icon{font-size:40px;margin-bottom:8px;opacity:.3}
+.table-footer{padding:12px 16px;display:flex;align-items:center;justify-content:space-between;border-top:1px solid var(--border);background:#fff}
+.table-total{font-size:13px;color:var(--text-3)}
+.pagination{display:flex;gap:4px}
+.page-btn{width:28px;height:28px;border:1px solid var(--border);border-radius:4px;background:#fff;font-size:13px;cursor:pointer;display:flex;align-items:center;justify-content:center;color:var(--text-2);transition:.15s}
+.page-btn:hover,.page-btn.active{border-color:var(--primary);color:var(--primary);background:var(--primary-light)}
+
+/* STATUS BADGE */
+.badge{display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:10px;font-size:12px;font-weight:500}
+.badge::before{content:'';width:5px;height:5px;border-radius:50%;flex-shrink:0}
+.badge-active{background:#F6FFED;color:var(--success)}.badge-active::before{background:var(--success)}
+.badge-inactive{background:#F5F5F5;color:var(--text-3)}.badge-inactive::before{background:var(--text-4)}
+
+/* PRODUCT IMAGE */
+.product-img{width:48px;height:36px;border-radius:4px;object-fit:cover;background:var(--bg);display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0;border:1px solid var(--border)}
+.product-name-cell{display:flex;align-items:center;gap:10px}
+
+/* MODAL */
+.modal-overlay{position:fixed;inset:0;z-index:200;display:flex;align-items:flex-start;justify-content:center;padding-top:60px;background:rgba(0,0,0,.4);backdrop-filter:blur(3px)}
+.modal-overlay.hidden{display:none}
+.modal{background:#fff;border-radius:12px;width:560px;max-height:calc(100vh - 100px);overflow-y:auto;box-shadow:0 20px 60px rgba(0,0,0,.15);animation:modalIn .25s ease}
+@keyframes modalIn{from{transform:translateY(-20px);opacity:0}to{transform:translateY(0);opacity:1}}
+.modal::-webkit-scrollbar{width:4px}
+.modal::-webkit-scrollbar-thumb{background:var(--border);border-radius:2px}
+.modal-header{padding:20px 24px 16px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;background:#fff;z-index:1}
+.modal-title{font-size:16px;font-weight:600}
+.modal-close{width:28px;height:28px;border:none;background:none;font-size:18px;cursor:pointer;color:var(--text-3);border-radius:4px;display:flex;align-items:center;justify-content:center;transition:.15s}
+.modal-close:hover{background:var(--bg);color:var(--text-1)}
+.modal-body{padding:20px 24px}
+.modal-footer{padding:16px 24px;border-top:1px solid var(--border);display:flex;justify-content:flex-end;gap:10px;position:sticky;bottom:0;background:#fff}
+
+/* FORM */
+.form-group{margin-bottom:16px}
+.form-label{display:block;font-size:13px;font-weight:500;color:var(--text-2);margin-bottom:6px}
+.form-label.required::before{content:'*';color:var(--danger);margin-right:3px}
+.form-control{width:100%;height:34px;padding:0 12px;border:1px solid var(--border);border-radius:var(--radius);font-size:13px;color:var(--text-1);outline:none;transition:.2s;background:#fff}
+.form-control:focus{border-color:var(--primary);box-shadow:0 0 0 2px rgba(22,119,255,.1)}
+.form-control::placeholder{color:var(--text-4)}
+textarea.form-control{height:80px;padding:8px 12px;resize:vertical;line-height:1.5}
+.form-select{appearance:none;background-image:url("data:image/svg+xml,%3Csvg width='10' height='6' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%2386909C' stroke-width='1.5' stroke-linecap='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 10px center;padding-right:28px}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.form-hint{font-size:12px;color:var(--text-3);margin-top:4px}
+.form-error-msg{color:var(--danger);font-size:12px;margin-top:4px}
+.img-preview-wrap{margin-top:8px}
+.img-preview{width:100%;height:140px;border:1px solid var(--border);border-radius:var(--radius);object-fit:contain;background:#FAFAFA;display:flex;align-items:center;justify-content:center;color:var(--text-4);font-size:13px;overflow:hidden}
+.img-preview img{width:100%;height:100%;object-fit:contain}
+
+/* TOAST */
+.toast-wrap{position:fixed;top:70px;right:24px;z-index:9999;display:flex;flex-direction:column;gap:8px}
+.toast{padding:10px 16px;border-radius:var(--radius);font-size:13px;font-weight:500;box-shadow:var(--shadow);display:flex;align-items:center;gap:8px;animation:toastIn .3s ease;min-width:200px}
+.toast.success{background:#F6FFED;border:1px solid #B7EB8F;color:#135200}
+.toast.error{background:#FFF1F0;border:1px solid #FFA39E;color:#820014}
+.toast.info{background:#E6F0FF;border:1px solid #91CAFF;color:#003EB3}
+@keyframes toastIn{from{transform:translateX(20px);opacity:0}to{transform:translateX(0);opacity:1}}
+
+/* SETTINGS */
+.settings-card{background:#fff;border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;max-width:480px}
+.settings-card-header{padding:16px 20px;border-bottom:1px solid var(--border);font-size:14px;font-weight:600}
+.settings-card-body{padding:20px}
+
+/* CHECKBOX */
+.cb-wrap{display:flex;align-items:center;gap:6px;cursor:pointer}
+.cb-wrap input{width:14px;height:14px;accent-color:var(--primary);cursor:pointer}
+
+/* BATCH BAR */
+.batch-bar{background:var(--primary-light);border:1px solid #91CAFF;border-radius:var(--radius);padding:8px 16px;display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.batch-bar.hidden{display:none}
+.batch-info{font-size:13px;color:var(--primary);font-weight:500}
+
+/* RESPONSIVE */
+@media(max-width:768px){
+  .stats-grid{grid-template-columns:1fr 1fr}
+  .modal{width:94vw;margin:0 3vw}
+  .form-row{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+
+<!-- LOGIN -->
+<div class="login-wrap" id="loginPage">
+  <div class="login-card">
+    <div class="login-logo">
+      <div class="login-logo-icon">📦</div>
+      <h1>产品管理系统</h1>
+      <p>Product CMS · 登录后台</p>
+    </div>
+    <div class="login-form">
+      <div class="form-group">
+        <label>用户名</label>
+        <input type="text" id="loginUser" placeholder="请输入用户名" value="admin" onkeydown="if(e.key==='Enter')doLogin()">
+      </div>
+      <div class="form-group">
+        <label>密码</label>
+        <input type="password" id="loginPass" placeholder="请输入密码" value="" onkeydown="if(event.key==='Enter')doLogin()">
+      </div>
+      <button class="login-btn" onclick="doLogin()" id="loginBtn">登 录</button>
+      <div class="login-error" id="loginError"></div>
+    </div>
+    <div style="margin-top:16px;text-align:center;font-size:12px;color:var(--text-4)">默认账号：admin / admin123</div>
+  </div>
+</div>
+
+<!-- APP -->
+<div class="app" id="app">
+  <!-- Top Nav -->
+  <header class="top-nav">
+    <div class="top-nav-logo">
+      <div class="top-nav-logo-icon">📦</div>
+      <span class="top-nav-logo-text">产品管理系统</span>
+    </div>
+    <div class="top-nav-right">
+      <div class="nav-user">
+        <div class="nav-avatar" id="navAvatar">管</div>
+        <span id="navUsername">管理员</span>
+      </div>
+      <button class="btn-logout" onclick="logout()">退出登录</button>
+    </div>
+  </header>
+
+  <!-- Sidebar -->
+  <aside class="sidebar">
+    <div class="nav-section">菜单</div>
+    <div class="nav-item active" id="nav-dashboard" onclick="showPage('dashboard',this)">
+      <span class="n-icon">📊</span> 控制台
+    </div>
+    <div class="nav-item" id="nav-products" onclick="showPage('products',this)">
+      <span class="n-icon">📦</span> 产品列表
+    </div>
+    <div class="nav-section">系统</div>
+    <div class="nav-item" id="nav-settings" onclick="showPage('settings',this)">
+      <span class="n-icon">⚙️</span> 系统设置
+    </div>
+  </aside>
+
+  <!-- Main -->
+  <main class="main-content">
+
+    <!-- Dashboard -->
+    <div class="page active" id="page-dashboard">
+      <div class="page-header">
+        <div>
+          <div class="page-title">控制台</div>
+          <div class="page-subtitle">欢迎使用产品管理系统</div>
+        </div>
+        <button class="btn btn-primary" onclick="showPage('products',document.getElementById('nav-products'));openProductModal()">
+          ＋ 新增产品
+        </button>
+      </div>
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-icon blue">📦</div>
+          <div class="stat-info"><div class="stat-num" id="statTotal">—</div><div class="stat-label">产品总数</div></div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon green">✅</div>
+          <div class="stat-info"><div class="stat-num" id="statActive">—</div><div class="stat-label">上架中</div></div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon orange">🏷️</div>
+          <div class="stat-info"><div class="stat-num" id="statCats">—</div><div class="stat-label">产品分类</div></div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon red">📴</div>
+          <div class="stat-info"><div class="stat-num" id="statInactive">—</div><div class="stat-label">已下架</div></div>
+        </div>
+      </div>
+      <div style="background:#fff;border:1px solid var(--border);border-radius:var(--radius);padding:20px">
+        <div style="font-size:14px;font-weight:600;margin-bottom:16px">最近添加的产品</div>
+        <div id="recentProducts"></div>
+      </div>
+    </div>
+
+    <!-- Products -->
+    <div class="page" id="page-products">
+      <div class="page-header">
+        <div>
+          <div class="page-title">产品列表</div>
+          <div class="page-subtitle" id="productSubtitle">管理您的所有产品</div>
+        </div>
+        <div class="page-actions">
+          <button class="btn btn-default" onclick="exportProducts()">⬇ 导出</button>
+          <button class="btn btn-primary" onclick="openProductModal()">＋ 新增产品</button>
+        </div>
+      </div>
+
+      <!-- Batch bar -->
+      <div class="batch-bar hidden" id="batchBar">
+        <span class="batch-info" id="batchInfo">已选 0 项</span>
+        <button class="btn btn-default btn-sm" onclick="batchSetStatus('active')">批量上架</button>
+        <button class="btn btn-default btn-sm" onclick="batchSetStatus('inactive')">批量下架</button>
+        <button class="btn btn-danger btn-sm" onclick="batchDelete()">批量删除</button>
+        <button class="btn btn-text btn-sm" onclick="clearSelection()">取消选择</button>
+      </div>
+
+      <!-- Toolbar -->
+      <div class="toolbar">
+        <div class="search-box">
+          <span style="color:var(--text-3)">🔍</span>
+          <input type="text" id="searchInput" placeholder="搜索产品名称/描述..." oninput="debounceSearch()">
+        </div>
+        <select class="filter-select" id="filterCategory" onchange="loadProducts(1)">
+          <option value="">全部分类</option>
+        </select>
+        <select class="filter-select" id="filterStatus" onchange="loadProducts(1)">
+          <option value="">全部状态</option>
+          <option value="active">上架</option>
+          <option value="inactive">下架</option>
+        </select>
+        <div class="toolbar-right">
+          <button class="btn btn-default btn-sm" onclick="loadProducts(currentPage)">🔄 刷新</button>
+        </div>
+      </div>
+
+      <!-- Table -->
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th style="width:40px"><input type="checkbox" id="selectAll" onchange="toggleSelectAll(this.checked)" style="accent-color:var(--primary)"></th>
+              <th>产品信息</th>
+              <th>分类</th>
+              <th>价格</th>
+              <th>库存</th>
+              <th>状态</th>
+              <th>更新时间</th>
+              <th style="width:120px">操作</th>
+            </tr>
+          </thead>
+          <tbody id="productTableBody">
+            <tr><td colspan="8"><div class="table-empty"><div class="table-empty-icon">📦</div>暂无产品数据</div></td></tr>
+          </tbody>
+        </table>
+        <div class="table-footer">
+          <span class="table-total" id="tableTotal">共 0 条</span>
+          <div class="pagination" id="pagination"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Settings -->
+    <div class="page" id="page-settings">
+      <div class="page-header">
+        <div><div class="page-title">系统设置</div></div>
+      </div>
+      <div class="settings-card">
+        <div class="settings-card-header">修改密码</div>
+        <div class="settings-card-body">
+          <div class="form-group">
+            <label class="form-label required">原密码</label>
+            <input type="password" class="form-control" id="oldPwd" placeholder="请输入当前密码">
+          </div>
+          <div class="form-group">
+            <label class="form-label required">新密码</label>
+            <input type="password" class="form-control" id="newPwd" placeholder="请输入新密码（至少6位）">
+          </div>
+          <div class="form-group">
+            <label class="form-label required">确认新密码</label>
+            <input type="password" class="form-control" id="confirmPwd" placeholder="再次输入新密码">
+          </div>
+          <button class="btn btn-primary" onclick="changePassword()">保存修改</button>
+        </div>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<!-- Product Modal -->
+<div class="modal-overlay hidden" id="productModal">
+  <div class="modal">
+    <div class="modal-header">
+      <span class="modal-title" id="modalTitle">新增产品</span>
+      <button class="modal-close" onclick="closeProductModal()">✕</button>
+    </div>
+    <div class="modal-body">
+      <input type="hidden" id="editId">
+      <div class="form-group">
+        <label class="form-label required">产品名称</label>
+        <input type="text" class="form-control" id="fName" placeholder="请输入产品名称">
+      </div>
+      <div class="form-group">
+        <label class="form-label">产品描述</label>
+        <textarea class="form-control" id="fDesc" placeholder="请输入产品描述..."></textarea>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">价格（元）</label>
+          <input type="number" class="form-control" id="fPrice" placeholder="0.00" min="0" step="0.01">
+        </div>
+        <div class="form-group">
+          <label class="form-label">库存</label>
+          <input type="number" class="form-control" id="fStock" placeholder="0" min="0">
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">产品分类</label>
+          <input type="text" class="form-control" id="fCategory" placeholder="如：招牌菜、套餐、服务..." list="categoryList">
+          <datalist id="categoryList"></datalist>
+        </div>
+        <div class="form-group">
+          <label class="form-label">状态</label>
+          <select class="form-control form-select" id="fStatus">
+            <option value="active">上架</option>
+            <option value="inactive">下架</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">图片链接</label>
+        <input type="text" class="form-control" id="fImage" placeholder="https://..." oninput="previewImage()">
+        <div class="form-hint">输入图片URL后自动预览</div>
+        <div class="img-preview-wrap" id="imgPreviewWrap" style="display:none">
+          <div class="img-preview" id="imgPreview"></div>
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">排序权重</label>
+        <input type="number" class="form-control" id="fSort" placeholder="0（数字越小越靠前）" min="0">
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-default" onclick="closeProductModal()">取消</button>
+      <button class="btn btn-primary" id="saveBtn" onclick="saveProduct()">保存</button>
+    </div>
+  </div>
+</div>
+
+<!-- Toast container -->
+<div class="toast-wrap" id="toastWrap"></div>
+
+<script>
+// ===== STATE =====
+let token = localStorage.getItem('cms_token') || '';
+let currentUsername = localStorage.getItem('cms_user') || '';
+let currentPage = 1;
+let totalPages = 1;
+let selectedIds = new Set();
+let searchTimer;
+const PAGE_SIZE = 20;
+
+// ===== API =====
+async function api(method, path, body) {
+  const opts = {
+    method,
+    headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token }
+  };
+  if (body) opts.body = JSON.stringify(body);
+  const res = await fetch('/api' + path, opts);
+  const data = await res.json();
+  if (!res.ok) throw new Error(data.error || '请求失败');
+  return data;
+}
+
+// ===== TOAST =====
+function toast(msg, type = 'success') {
+  const w = document.getElementById('toastWrap');
+  const el = document.createElement('div');
+  el.className = 'toast ' + type;
+  el.innerHTML = (type === 'success' ? '✅' : type === 'error' ? '❌' : 'ℹ️') + ' ' + msg;
+  w.appendChild(el);
+  setTimeout(() => el.remove(), 3000);
+}
+
+// ===== AUTH =====
+async function doLogin() {
+  const u = document.getElementById('loginUser').value.trim();
+  const p = document.getElementById('loginPass').value;
+  const btn = document.getElementById('loginBtn');
+  const errEl = document.getElementById('loginError');
+  if (!u || !p) { errEl.textContent = '请输入用户名和密码'; return; }
+  btn.textContent = '登录中...'; btn.disabled = true;
+  try {
+    const data = await fetch('/api/login', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ username: u, password: p })
+    }).then(r => r.json());
+    if (data.error) throw new Error(data.error);
+    token = data.token;
+    currentUsername = data.username;
+    localStorage.setItem('cms_token', token);
+    localStorage.setItem('cms_user', currentUsername);
+    enterApp();
+  } catch (e) {
+    errEl.textContent = e.message;
+  } finally {
+    btn.textContent = '登 录'; btn.disabled = false;
+  }
+}
+
+function enterApp() {
+  document.getElementById('loginPage').style.display = 'none';
+  document.getElementById('app').classList.add('show');
+  document.getElementById('navUsername').textContent = currentUsername;
+  document.getElementById('navAvatar').textContent = currentUsername[0].toUpperCase();
+  loadDashboard();
+  loadCategories();
+}
+
+function logout() {
+  token = ''; currentUsername = '';
+  localStorage.removeItem('cms_token');
+  localStorage.removeItem('cms_user');
+  document.getElementById('app').classList.remove('show');
+  document.getElementById('loginPage').style.display = '';
+}
+
+// ===== NAVIGATION =====
+function showPage(name, navEl) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.getElementById('page-' + name).classList.add('active');
+  if (navEl) navEl.classList.add('active');
+  if (name === 'dashboard') loadDashboard();
+  if (name === 'products') loadProducts(1);
+}
+
+// ===== DASHBOARD =====
+async function loadDashboard() {
+  try {
+    const stats = await api('GET', '/stats');
+    document.getElementById('statTotal').textContent = stats.total;
+    document.getElementById('statActive').textContent = stats.active;
+    document.getElementById('statCats').textContent = stats.categories;
+    document.getElementById('statInactive').textContent = stats.inactive;
+
+    const recent = await api('GET', '/products?limit=5&page=1');
+    const tbody = document.getElementById('recentProducts');
+    if (recent.data.length === 0) {
+      tbody.innerHTML = '<div style="text-align:center;color:var(--text-3);padding:20px">暂无产品，<a href="#" onclick="showPage(\'products\',document.getElementById(\'nav-products\'));openProductModal()" style="color:var(--primary)">立即添加</a></div>';
+    } else {
+      tbody.innerHTML = recent.data.map(p => `
+        <div style="display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--border)">
+          <div class="product-img">${p.image_url ? `<img src="${escHtml(p.image_url)}" onerror="this.parentNode.textContent='📦'">` : '📦'}</div>
+          <div style="flex:1;min-width:0">
+            <div style="font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${escHtml(p.name)}</div>
+            <div style="font-size:12px;color:var(--text-3)">${escHtml(p.category || '未分类')} · ¥${p.price}</div>
+          </div>
+          <span class="badge badge-${p.status}">${p.status === 'active' ? '上架' : '下架'}</span>
+        </div>`).join('');
+    }
+  } catch (e) {
+    if (e.message.includes('登录')) logout();
+  }
+}
+
+// ===== PRODUCTS =====
+async function loadProducts(page = 1) {
+  currentPage = page;
+  const search = document.getElementById('searchInput').value.trim();
+  const category = document.getElementById('filterCategory').value;
+  const status = document.getElementById('filterStatus').value;
+  const params = new URLSearchParams({ page, limit: PAGE_SIZE });
+  if (search) params.set('search', search);
+  if (category) params.set('category', category);
+  if (status) params.set('status', status);
+
+  try {
+    const { data, total } = await api('GET', '/products?' + params);
+    totalPages = Math.ceil(total / PAGE_SIZE) || 1;
+    document.getElementById('tableTotal').textContent = `共 ${total} 条`;
+    document.getElementById('productSubtitle').textContent = `共 ${total} 个产品`;
+
+    const tbody = document.getElementById('productTableBody');
+    if (data.length === 0) {
+      tbody.innerHTML = '<tr><td colspan="8"><div class="table-empty"><div class="table-empty-icon">📦</div>暂无产品，点击「新增产品」开始添加</div></td></tr>';
+    } else {
+      tbody.innerHTML = data.map(p => `
+        <tr id="row-${p.id}" class="${selectedIds.has(p.id) ? 'selected' : ''}">
+          <td><input type="checkbox" ${selectedIds.has(p.id) ? 'checked' : ''} onchange="toggleSelect(${p.id},this.checked)" style="accent-color:var(--primary)"></td>
+          <td>
+            <div class="product-name-cell">
+              <div class="product-img">${p.image_url ? `<img src="${escHtml(p.image_url)}" onerror="this.parentNode.textContent='📦'">` : '📦'}</div>
+              <div style="min-width:0">
+                <div style="font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:200px" title="${escHtml(p.name)}">${escHtml(p.name)}</div>
+                <div style="font-size:12px;color:var(--text-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:200px">${escHtml(p.description || '—')}</div>
+              </div>
+            </div>
+          </td>
+          <td><span style="color:var(--text-2)">${escHtml(p.category || '—')}</span></td>
+          <td style="color:var(--danger);font-weight:600">¥${parseFloat(p.price).toFixed(2)}</td>
+          <td>${p.stock}</td>
+          <td><span class="badge badge-${p.status}">${p.status === 'active' ? '上架' : '下架'}</span></td>
+          <td style="color:var(--text-3);font-size:12px">${formatDate(p.updated_at)}</td>
+          <td>
+            <button class="btn-text" onclick="openProductModal(${p.id})">编辑</button>
+            <button class="btn-danger-text" onclick="deleteProduct(${p.id},'${escHtml(p.name)}')">删除</button>
+          </td>
+        </tr>`).join('');
+    }
+    renderPagination(total);
+    updateBatchBar();
+  } catch (e) {
+    if (e.message.includes('登录')) logout();
+    else toast(e.message, 'error');
+  }
+}
+
+function renderPagination(total) {
+  const pg = document.getElementById('pagination');
+  if (totalPages <= 1) { pg.innerHTML = ''; return; }
+  let html = '';
+  if (currentPage > 1) html += `<button class="page-btn" onclick="loadProducts(${currentPage-1})">‹</button>`;
+  for (let i = Math.max(1,currentPage-2); i <= Math.min(totalPages,currentPage+2); i++) {
+    html += `<button class="page-btn ${i===currentPage?'active':''}" onclick="loadProducts(${i})">${i}</button>`;
+  }
+  if (currentPage < totalPages) html += `<button class="page-btn" onclick="loadProducts(${currentPage+1})">›</button>`;
+  pg.innerHTML = html;
+}
+
+function debounceSearch() {
+  clearTimeout(searchTimer);
+  searchTimer = setTimeout(() => loadProducts(1), 400);
+}
+
+// ===== SELECTION =====
+function toggleSelect(id, checked) {
+  if (checked) selectedIds.add(id); else selectedIds.delete(id);
+  const row = document.getElementById('row-' + id);
+  if (row) row.classList.toggle('selected', checked);
+  updateBatchBar();
+}
+
+function toggleSelectAll(checked) {
+  document.querySelectorAll('#productTableBody input[type=checkbox]').forEach(cb => {
+    cb.checked = checked;
+    const id = parseInt(cb.closest('tr').id.replace('row-', ''));
+    if (checked) selectedIds.add(id); else selectedIds.delete(id);
+    cb.closest('tr').classList.toggle('selected', checked);
+  });
+  updateBatchBar();
+}
+
+function clearSelection() {
+  selectedIds.clear();
+  document.querySelectorAll('#productTableBody input[type=checkbox]').forEach(cb => { cb.checked = false; cb.closest('tr').classList.remove('selected'); });
+  document.getElementById('selectAll').checked = false;
+  updateBatchBar();
+}
+
+function updateBatchBar() {
+  const bar = document.getElementById('batchBar');
+  const n = selectedIds.size;
+  bar.classList.toggle('hidden', n === 0);
+  document.getElementById('batchInfo').textContent = `已选 ${n} 项`;
+}
+
+async function batchSetStatus(status) {
+  if (selectedIds.size === 0) return;
+  try {
+    await api('POST', '/products/batch/status', { ids: [...selectedIds], status });
+    toast(`已${status === 'active' ? '上架' : '下架'} ${selectedIds.size} 个产品`);
+    clearSelection(); loadProducts(currentPage); loadCategories();
+  } catch (e) { toast(e.message, 'error'); }
+}
+
+async function batchDelete() {
+  if (selectedIds.size === 0) return;
+  if (!confirm(`确定要删除选中的 ${selectedIds.size} 个产品吗？`)) return;
+  try {
+    await api('POST', '/products/batch/delete', { ids: [...selectedIds] });
+    toast(`已删除 ${selectedIds.size} 个产品`);
+    clearSelection(); loadProducts(currentPage); loadCategories();
+  } catch (e) { toast(e.message, 'error'); }
+}
+
+// ===== PRODUCT MODAL =====
+async function openProductModal(id) {
+  document.getElementById('editId').value = id || '';
+  document.getElementById('modalTitle').textContent = id ? '编辑产品' : '新增产品';
+  document.getElementById('fName').value = '';
+  document.getElementById('fDesc').value = '';
+  document.getElementById('fPrice').value = '';
+  document.getElementById('fStock').value = '';
+  document.getElementById('fCategory').value = '';
+  document.getElementById('fStatus').value = 'active';
+  document.getElementById('fImage').value = '';
+  document.getElementById('fSort').value = '0';
+  document.getElementById('imgPreviewWrap').style.display = 'none';
+
+  if (id) {
+    try {
+      const p = await api('GET', '/products/' + id);
+      document.getElementById('fName').value = p.name;
+      document.getElementById('fDesc').value = p.description || '';
+      document.getElementById('fPrice').value = p.price || '';
+      document.getElementById('fStock').value = p.stock || '';
+      document.getElementById('fCategory').value = p.category || '';
+      document.getElementById('fStatus').value = p.status || 'active';
+      document.getElementById('fImage').value = p.image_url || '';
+      document.getElementById('fSort').value = p.sort_order || 0;
+      if (p.image_url) previewImage();
+    } catch (e) { toast(e.message, 'error'); return; }
+  }
+
+  document.getElementById('productModal').classList.remove('hidden');
+  setTimeout(() => document.getElementById('fName').focus(), 100);
+}
+
+function closeProductModal() {
+  document.getElementById('productModal').classList.add('hidden');
+}
+
+async function saveProduct() {
+  const id = document.getElementById('editId').value;
+  const name = document.getElementById('fName').value.trim();
+  if (!name) { toast('产品名称不能为空', 'error'); document.getElementById('fName').focus(); return; }
+
+  const body = {
+    name,
+    description: document.getElementById('fDesc').value.trim(),
+    price: parseFloat(document.getElementById('fPrice').value) || 0,
+    stock: parseInt(document.getElementById('fStock').value) || 0,
+    category: document.getElementById('fCategory').value.trim(),
+    status: document.getElementById('fStatus').value,
+    image_url: document.getElementById('fImage').value.trim(),
+    sort_order: parseInt(document.getElementById('fSort').value) || 0,
+  };
+
+  const btn = document.getElementById('saveBtn');
+  btn.textContent = '保存中...'; btn.disabled = true;
+  try {
+    if (id) {
+      await api('PUT', '/products/' + id, body);
+      toast('产品已更新');
+    } else {
+      await api('POST', '/products', body);
+      toast('产品已添加');
+    }
+    closeProductModal();
+    loadProducts(currentPage);
+    loadCategories();
+    loadDashboard();
+  } catch (e) {
+    toast(e.message, 'error');
+  } finally {
+    btn.textContent = '保存'; btn.disabled = false;
+  }
+}
+
+async function deleteProduct(id, name) {
+  if (!confirm(`确定要删除「${name}」吗？`)) return;
+  try {
+    await api('DELETE', '/products/' + id);
+    toast('产品已删除');
+    selectedIds.delete(id);
+    loadProducts(currentPage);
+    loadCategories();
+    loadDashboard();
+  } catch (e) { toast(e.message, 'error'); }
+}
+
+// ===== CATEGORIES =====
+async function loadCategories() {
+  try {
+    const cats = await api('GET', '/categories');
+    const sel = document.getElementById('filterCategory');
+    const cur = sel.value;
+    sel.innerHTML = '<option value="">全部分类</option>' + cats.map(c => `<option value="${escHtml(c)}" ${c===cur?'selected':''}>${escHtml(c)}</option>`).join('');
+    const dl = document.getElementById('categoryList');
+    dl.innerHTML = cats.map(c => `<option value="${escHtml(c)}">`).join('');
+  } catch {}
+}
+
+// ===== EXPORT =====
+async function exportProducts() {
+  try {
+    const { data } = await api('GET', '/products?limit=9999&page=1');
+    const headers = ['ID','名称','描述','价格','分类','库存','状态','创建时间'];
+    const rows = data.map(p => [p.id,`"${p.name}"`,`"${(p.description||'').replace(/"/g,'""')}"`,p.price,p.category,p.stock,p.status===''?'上架':'下架',formatDate(p.created_at)]);
+    const csv = [headers.join(','), ...rows.map(r => r.join(','))].join('\n');
+    const blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url; a.download = `products_${new Date().toISOString().slice(0,10)}.csv`;
+    a.click(); URL.revokeObjectURL(url);
+    toast('导出成功');
+  } catch (e) { toast(e.message, 'error'); }
+}
+
+// ===== SETTINGS =====
+async function changePassword() {
+  const o = document.getElementById('oldPwd').value;
+  const n = document.getElementById('newPwd').value;
+  const c = document.getElementById('confirmPwd').value;
+  if (!o || !n || !c) { toast('请填写所有字段', 'error'); return; }
+  if (n.length < 6) { toast('新密码至少6位', 'error'); return; }
+  if (n !== c) { toast('两次密码不一致', 'error'); return; }
+  try {
+    await api('PUT', '/password', { oldPassword: o, newPassword: n });
+    toast('密码修改成功');
+    document.getElementById('oldPwd').value = '';
+    document.getElementById('newPwd').value = '';
+    document.getElementById('confirmPwd').value = '';
+  } catch (e) { toast(e.message, 'error'); }
+}
+
+// ===== UTILS =====
+function previewImage() {
+  const url = document.getElementById('fImage').value.trim();
+  const wrap = document.getElementById('imgPreviewWrap');
+  const preview = document.getElementById('imgPreview');
+  if (url) {
+    wrap.style.display = 'block';
+    preview.innerHTML = `<img src="${escHtml(url)}" onerror="this.parentNode.innerHTML='图片加载失败，请检查链接'">`;
+  } else {
+    wrap.style.display = 'none';
+  }
+}
+
+function escHtml(s) {
+  return String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+function formatDate(s) {
+  if (!s) return '—';
+  return new Date(s).toLocaleDateString('zh-CN', { month:'numeric', day:'numeric', hour:'2-digit', minute:'2-digit' });
+}
+
+// Modal keyboard close
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') closeProductModal();
+});
+document.getElementById('productModal').addEventListener('click', e => {
+  if (e.target === e.currentTarget) closeProductModal();
+});
+
+// ===== INIT =====
+if (token) {
+  // Verify token is still valid
+  fetch('/api/stats', { headers: { Authorization: 'Bearer ' + token } })
+    .then(r => r.ok ? enterApp() : logout())
+    .catch(() => logout());
+} 
+</script>
+</body>
+</html>

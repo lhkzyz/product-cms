@@ -1,0 +1,21 @@
+services:
+  - type: web
+    name: product-cms
+    env: node
+    plan: free
+    buildCommand: npm install
+    startCommand: node server.js
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: JWT_SECRET
+        generateValue: true
+      - key: DATABASE_URL
+        fromDatabase:
+          name: product-cms-db
+          property: connectionString
+
+databases:
+  - name: product-cms-db
+    plan: free
+    databaseName: product_cms
